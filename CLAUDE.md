@@ -124,6 +124,9 @@ which fills that column.
 - Email is optional on every form and in the Worker; name and phone are
   required. A bare ten-digit number must start with 6 to 9 (bots send
   1000000000).
+- No form says email is optional: no "(optional)" on a label or placeholder and
+  no line of copy about it (the user's rule from 8 December 2026). It stays
+  optional in the markup and the Worker.
 - Script tags carry a version (`?v=20261124`). Bump it whenever the script
   changes: some sites cache `/js/*` for 7 days or a year.
 - Judge it by leads per site in the PNZ MS Leads sheet, before (7 October to

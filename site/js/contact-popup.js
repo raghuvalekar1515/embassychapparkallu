@@ -143,7 +143,7 @@
           '<input id="cpop-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80"></div>' +
         '<div class="cpop_field"><label for="cpop-phone">Phone number</label>' +
           '<input id="cpop-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="16" placeholder="10 digit mobile number"></div>' +
-        '<div class="cpop_field"><label for="cpop-email">Email (optional)</label>' +
+        '<div class="cpop_field"><label for="cpop-email">Email</label>' +
           '<input id="cpop-email" name="email" type="email" autocomplete="email" maxlength="120"></div>' +
         '<div class="cpop_hp" aria-hidden="true"><label for="cpop-company">Company</label>' +
           '<input id="cpop-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>' +
