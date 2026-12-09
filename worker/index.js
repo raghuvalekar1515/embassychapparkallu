@@ -121,6 +121,32 @@ function validate(input) {
 }
 
 /**
+ * Spammers who post the same pitch through the contact forms of every
+ * microsite are blocked from one list, BLOCKED_SENDERS in the assetz-mizu-ki
+ * Worker. This asks it, through the LEAD_SHEET binding the site already has
+ * for the sheet, and returns "name", "email", "phone" or "message" for the
+ * detail that matched, or "" when none did. A blocked lead gets the
+ * honeypot's answer and goes nowhere: not stored, emailed, sent to Telegram
+ * or added to the sheet.
+ *
+ * Anything going wrong counts as not blocked: assetz-mizu-ki unreachable, or
+ * deployed before it had blocked(). Spam is the lesser cost; a real enquiry
+ * must never be lost to this check.
+ */
+async function blockedSender(env, lead) {
+  if (!env.LEAD_SHEET) return "";
+  try {
+    const reason = await env.LEAD_SHEET.blocked({
+      name: lead.name, email: lead.email, phone: lead.phone, message: lead.message
+    });
+    return typeof reason === "string" ? reason : "";
+  } catch (err) {
+    console.error(`blocked-sender check via assetz-mizu-ki threw ${err && err.message}`);
+    return "";
+  }
+}
+
+/**
  * Uses the platform rate limiting binding rather than a counter in KV.
  * KV is eventually consistent and caches reads, so read-modify-write is the
  * documented anti-pattern for it: a concurrent burst can read the same stale
@@ -569,6 +595,14 @@ async function handleLead(request, env, ctx) {
 
   const checked = validate(input);
   if (checked.error) return json(422, { ok: false, error: checked.error });
+
+  /* A blocked sender (BLOCKED_SENDERS in assetz-mizu-ki) gets the
+     honeypot's answer too, and the lead goes nowhere. */
+  const blocked = await blockedSender(env, checked.lead);
+  if (blocked) {
+    console.log(`blocked sender (${blocked}); lead dropped page=${checked.lead.page}`);
+    return json(200, { ok: true });
+  }
 
   const ip = request.headers.get("cf-connecting-ip") || "";
   if (await rateLimited(env, ip)) {

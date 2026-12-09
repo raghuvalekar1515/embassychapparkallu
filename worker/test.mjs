@@ -406,5 +406,28 @@ for (const [patch, label, ok] of [
   check(label, ok ? (res.status === 200 && store.size === 1) : (res.status === 422 && store.size === 0), `status ${res.status}`);
 }
 
+console.log('\n--- blocked senders (the list in assetz-mizu-ki, asked through LEAD_SHEET) ---');
+{
+  let n = 0;
+  const fromNewIp = () => ({ 'cf-connecting-ip': `10.77.0.${++n}` });
+  const appended = [];
+  const asking = (answer) => ({ ...env, LEAD_SHEET: {
+    async append(row) { appended.push(row); return { ok: true, row: 2 }; },
+    async blocked(lead) { return answer(lead); }
+  } });
+  store.clear();
+  const spam = await send({ ...valid, name: 'Daniel Edwards' },
+    asking((lead) => (lead.name === 'Daniel Edwards' ? 'name' : '')), fromNewIp());
+  check('blocked sender: answered 200, nothing stored or added to the sheet',
+    spam.status === 200 && store.size === 0 && appended.length === 0, `status ${spam.status}`);
+  store.clear();
+  const real = await send(valid, asking(() => ''), fromNewIp());
+  check('sender not blocked: lead stored', real.status === 200 && store.size === 1, `status ${real.status}`);
+  store.clear();
+  const down = await send({ ...valid, name: 'Daniel Edwards' }, asking(() => { throw new Error('unreachable'); }), fromNewIp());
+  check('block check failing: the lead is still stored', down.status === 200 && store.size === 1, `status ${down.status}`);
+  store.clear();
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
