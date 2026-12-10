@@ -2828,3 +2828,366 @@ a.button:after {
 }
 
 }
+
+:root {
+  --sx-brand: var(--riv-accent, #222);
+  --sx-ink: var(--riv-ink, #222);
+  --sx-ink-2: var(--riv-ink-muted, #555);
+  --sx-rule: var(--riv-hairline, #e2e2e2);
+  --sx-tint: var(--riv-surface, #f6f6f6);
+  --sx-tint-2: var(--riv-surface-strong, #eee);
+}
+/* Pictures and offers in every section (10 December 2026).
+   - .sx-split: text with its picture (or the map, or the price-sheet
+     preview) beside it from 992px, alternating sides down the page
+     (.is-flip puts the picture on the left); on a phone the picture sits
+     above the text, except in a page's first block (.is-lead).
+   - .sx-side: a heading column with its picture and offer, kept in view
+     beside a list, table or questions.
+   - .sx-after: a block's table or list across the page under its text.
+   - .sx-amen: amenity picture cards. .sx-map: the map, added on scroll by
+     js/map-embed.js. .sx-peek: the blurred price sheet that opens the
+     price-sheet pop-up. .sx-band: the closing offer over a dimmed picture.
+     .sx-relcard: related-page cards with a picture. */
+.sx-split,
+.sx-side {
+  display: grid;
+  gap: 1.75rem;
+}
+
+:is(.sx-split, .sx-side, .sx-after, .sx-amen-block) + :is(.sx-split, .sx-side) {
+  margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+}
+
+.sx-split + .sx-after,
+.sx-side + .sx-after,
+.sx-split + .sx-amen-block,
+.sx-side + .sx-amen-block,
+.sx-after + .sx-amen-block {
+  margin-top: clamp(1.75rem, 1.25rem + 1.5vw, 2.75rem);
+}
+
+.sx-body > :first-child,
+.sx-aside > :first-child,
+.sx-main > :first-child,
+.sx-body > div > :first-child,
+.sx-aside > div > :first-child,
+.sx-main > div > :first-child {
+  margin-top: 0;
+}
+
+.sx-body > :last-child,
+.sx-body > div > :last-child {
+  margin-bottom: 0;
+}
+
+.sx-media {
+  order: -1;
+  min-width: 0;
+}
+
+.sx-split.is-lead > .sx-media {
+  order: 0;
+}
+
+.sx-fig {
+  margin: 0;
+}
+
+.sx-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: .5rem;
+  background: var(--sx-tint-2);
+}
+
+.sx-cta {
+  margin-top: 1.5rem;
+}
+
+.sx-aside_media {
+  margin-top: 1.5rem;
+}
+
+.sx-aside_media .sx-fig img {
+  aspect-ratio: 16 / 9;
+}
+
+.sx-after > :first-child {
+  margin-top: 0;
+}
+
+.sx-ghost.sx-ghost,
+.sx-ghost.sx-ghost:hover {
+  background: transparent;
+  color: var(--sx-ink);
+  border: 1.5px solid currentColor;
+  box-shadow: none;
+}
+
+.sx-ghost.sx-ghost:hover {
+  color: var(--sx-brand);
+}
+
+@media (min-width: 992px) {
+  .sx-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    align-items: center;
+  }
+
+  .sx-split.is-flip {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  }
+
+  .sx-media,
+  .sx-split.is-lead > .sx-media {
+    order: 0;
+  }
+
+  .sx-split.is-flip > .sx-media {
+    order: -1;
+  }
+
+  .sx-fig img {
+    aspect-ratio: 3 / 2;
+  }
+
+  .sx-side {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    align-items: start;
+  }
+
+  .sx-aside {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .sx-aside_media .sx-fig img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Amenity cards: two across on a phone, three from 768px. */
+.sx-amen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.sx-card {
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--sx-rule);
+  border-radius: .5rem;
+  background: #fff;
+}
+
+.sx-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--sx-tint-2);
+  transition: transform .4s ease;
+}
+
+.sx-card:hover img {
+  transform: scale(1.05);
+}
+
+.sx-card figcaption {
+  margin: 0;
+  padding: .6rem .8rem .7rem;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sx-ink);
+}
+
+.sx-note {
+  margin: 1rem 0 0;
+  font-size: .92rem;
+  color: var(--sx-ink-2);
+}
+
+@media (min-width: 768px) {
+  .sx-amen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-card img {
+    transition: none;
+  }
+}
+
+/* The map: a light placeholder until js/map-embed.js adds it. */
+.sx-map {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--sx-rule);
+  border-radius: .5rem;
+  background-color: var(--sx-tint);
+  background-image: linear-gradient(var(--sx-rule) 1px, transparent 1px), linear-gradient(90deg, var(--sx-rule) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+
+.sx-map_ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--sx-ink-2);
+}
+
+.sx-map_ph svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--sx-brand);
+}
+
+.sx-map_ph p {
+  margin: 0;
+  max-width: 24rem;
+  font-size: .95rem;
+  line-height: 1.45;
+}
+
+.sx-map_ph strong {
+  color: var(--sx-ink);
+}
+
+.sx-map_btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+}
+
+.sx-map_btns > * {
+  width: auto;
+  margin: 0;
+  padding: .5rem .95rem;
+  font-size: .875rem;
+  line-height: 1.3;
+}
+
+.sx-map_frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Price-sheet preview: the whole picture opens the price-sheet pop-up. */
+.sx-peek {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--sx-rule);
+  border-radius: .5rem;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sx-peek img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.sx-peek_over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: 1rem;
+  text-align: center;
+  background: rgba(255, 255, 255, .3);
+}
+
+.sx-peek_over svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: .6rem;
+  border-radius: 50%;
+  background: var(--sx-ink);
+  color: #fff;
+}
+
+.sx-peek_title {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--sx-ink);
+  text-shadow: 0 1px 0 #fff;
+}
+
+.sx-peek_btn {
+  width: auto;
+  pointer-events: none;
+}
+
+.sx-peek:focus-visible {
+  outline: 3px solid var(--sx-brand);
+  outline-offset: 2px;
+}
+
+/* The closing offer band, over a dimmed picture. */
+.sx-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sx-band_photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .22;
+}
+
+/* Related pages: a picture on each card; the whole card is the link. */
+.sx-relcard {
+  position: relative;
+}
+
+.sx-relimg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: .85rem;
+  border-radius: .375rem;
+  background: var(--sx-tint-2);
+}
+
+.sx-relcard h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
