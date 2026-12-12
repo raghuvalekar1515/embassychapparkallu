@@ -167,12 +167,20 @@ async function rateLimited(env, ip) {
 /* Telegram rejects messages over 4096 characters. */
 const TELEGRAM_MAX = 3500;
 
+/* The page the lead came from as a full address, for Telegram, which shows
+   it as a link to open and check. Email keeps the bare path. */
+function pageLink(record, origin) {
+  const path = record.page || "/";
+  if (!origin || /^https?:\/\//i.test(path)) return path;
+  return origin + (path.startsWith("/") ? path : "/" + path);
+}
+
 /**
  * Plain text on purpose. Telegram's HTML and Markdown parse modes reject a
  * whole message when user supplied text contains a stray "<" or "_", which
  * would silently drop exactly the leads with unusual names.
  */
-function formatLead(record) {
+function formatLead(record, origin) {
   const lines = [
     "New enquiry - " + (record.project || "website"),
     "",
@@ -182,7 +190,7 @@ function formatLead(record) {
     "",
     "Message: " + record.message,
     "",
-    "Page:    " + (record.page || "/"),
+    "Page:    " + pageLink(record, origin),
     "Project: " + (record.project || "website"),
     record.zone ? "Zone:    " + record.zone : "",
     record.lead_source ? "Source:  " + record.lead_source : "",
@@ -242,14 +250,14 @@ function telegramTargets(env) {
  * delivery anywhere else. A group upgraded to a supergroup answers with its
  * new id, and the lead is sent there at once. Never throws.
  */
-async function notifyTelegram(env, record) {
+async function notifyTelegram(env, record, origin) {
   const targets = telegramTargets(env);
   if (!targets.length) {
     console.log("telegram not configured; lead stored without notification");
     return;
   }
 
-  const text = formatLead(record);
+  const text = formatLead(record, origin);
   const sends = [];
   for (const { suffix, token, chats } of targets) {
     for (const chat_id of chats) {
@@ -629,7 +637,7 @@ async function handleLead(request, env, ctx) {
      already safe, so the visitor should not wait on Telegram and must not see
      an error if it fails. waitUntil keeps the invocation alive to finish. */
   const notifying = Promise.all([
-    notifyTelegram(env, record),
+    notifyTelegram(env, record, new URL(request.url).origin),
     notifyEmail(env, record),
     notifySheet(env, record, new URL(request.url).origin)
   ]);
