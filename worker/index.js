@@ -112,7 +112,8 @@ function validate(input) {
   if ((!indianMobile && !plausibleInternational) || (bareTenDigits && !indianMobile)) {
     return { error: "Please enter a 10-digit mobile number, or your number with its country code." };
   }
-  if (lead.message.length < 2) return { error: "Please enter a message." };
+  /* The message box is optional on the forms, so a blank one still makes a lead. */
+  if (lead.message.length < 2) lead.message = "Enquiry through the website form.";
   /* Optional in the markup, so only checked when the visitor supplied one. */
   if (lead.email && !/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(lead.email)) {
     return { error: "Please check the email address." };
