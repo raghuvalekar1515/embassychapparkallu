@@ -3170,6 +3170,25 @@ a.button:after {
   opacity: .22;
 }
 
+/* The closing band on a .cta_card: its picture lies behind the card, out of
+   the card's grid, so the text and the button share one row; and the card
+   keeps room around its text over the picture. */
+.cta_card.sx-band > picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.cta_card.sx-band {
+  padding: 3rem;
+}
+
+@media screen and (max-width: 767px) {
+  .cta_card.sx-band {
+    padding: 2rem 1.5rem;
+  }
+}
+
 /* Related pages: a picture on each card; the whole card is the link. */
 .sx-relcard {
   position: relative;
